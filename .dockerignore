@@ -1,0 +1,10 @@
+.env
+zara/.env
+.venv/
+__pycache__/
+*.pyc
+*.db
+tests/
+docs/
+.git/
+.github/
