@@ -79,31 +79,38 @@ SESSION_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 # User-facing messages (bilingual, because the user's language is unknown here)
 # ---------------------------------------------------------------------------
 CONTACT_LINKS = (
-    f"\n- 💬 [WhatsApp-এ মেসেজ করুন / Chat on WhatsApp]({euro_agent.WHATSAPP_LINK})"
-    f"\n- 📧 [ইমেইল করুন / Send an Email]({euro_agent.EMAIL_LINK})"
+    "\n\n🕒 **সাপোর্ট সময়:** সোমবার – রবিবার, সকাল ১০টা – রাত ৯টা\n"
+    "🕒 **Support Hours:** Monday – Sunday, 10:00 AM – 9:00 PM\n\n"
+    f"- 💬 [WhatsApp Support]({euro_agent.WHATSAPP_LINK})"
 )
 MESSAGES = {
-    "invalid_message": "অনুগ্রহ করে একটি মেসেজ লিখুন।\nPlease type a message.",
+    "invalid_message": (
+        "অনুগ্রহ করে আপনার প্রশ্নটি লিখে পাঠান।\n\n"
+        "Please enter your message to continue."
+    ),
     "message_too_long": (
-        f"মেসেজটি অনেক বড়। অনুগ্রহ করে {MAX_MESSAGE_CHARS} অক্ষরের মধ্যে লিখুন।\n"
-        f"Your message is too long. Please keep it under {MAX_MESSAGE_CHARS} characters."
+        f"অনুগ্রহ করে আপনার মেসেজটি {MAX_MESSAGE_CHARS} অক্ষরের মধ্যে সংক্ষেপে লিখুন।\n\n"
+        f"Please keep your message within {MAX_MESSAGE_CHARS} characters."
     ),
     "invalid_session_id": "Invalid session_id. Use a random UUID (16-64 letters, digits, '-' or '_').",
     "busy": (
-        "আপনার আগের মেসেজের উত্তর তৈরি হচ্ছে, একটু অপেক্ষা করুন।\n"
-        "Your previous message is still being answered. Please wait a moment."
+        "আপনার আগের মেসেজের উত্তর তৈরি হচ্ছে—অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।\n\n"
+        "Your previous message is still being answered. Please wait a few seconds."
     ),
     "rate_limited": (
-        "আপনি অনেক দ্রুত মেসেজ পাঠাচ্ছেন। কিছুক্ষণ পর আবার চেষ্টা করুন, অথবা সরাসরি যোগাযোগ করুন:\n"
-        "You are sending messages too quickly. Please try again shortly, or contact us directly:" + CONTACT_LINKS
+        "অনুগ্রহ করে একটু অপেক্ষা করে আবার মেসেজ পাঠান। সরাসরি সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করতে পারেন।\n\n"
+        "Please wait a moment before sending another message. For quick help, contact our support team directly:"
+        + CONTACT_LINKS
     ),
     "capacity_reached": (
-        "আজকের জন্য আমাদের চ্যাট সীমা পূর্ণ হয়েছে। অনুগ্রহ করে সরাসরি যোগাযোগ করুন:\n"
-        "Our chat capacity for today has been reached. Please contact us directly:" + CONTACT_LINKS
+        "আজকের জন্য আমাদের AI অ্যাসিস্ট্যান্ট সেবা সাময়িকভাবে পূর্ণ হয়েছে। সরাসরি সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।\n\n"
+        "Our AI assistant has reached today's capacity. Please contact our support team directly for help:"
+        + CONTACT_LINKS
     ),
     "unavailable": (
-        "দুঃখিত, এই মুহূর্তে একটু সমস্যা হচ্ছে। কিছুক্ষণ পর আবার চেষ্টা করুন, অথবা সরাসরি যোগাযোগ করুন:\n"
-        "Sorry, something went wrong on our side. Please try again shortly, or contact us directly:" + CONTACT_LINKS
+        "সাময়িক ত্রুটির জন্য দুঃখিত। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন, অথবা আমাদের সাপোর্ট টিমের সাথে সরাসরি যোগাযোগ করুন।\n\n"
+        "Sorry for the temporary inconvenience. Please try again in a moment, or contact our support team directly:"
+        + CONTACT_LINKS
     ),
 }
 
