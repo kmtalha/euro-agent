@@ -50,8 +50,9 @@ WHATSAPP_NUMBER = "8801889977951"  # International format, digits only (no "+").
 
 EMAIL_LINK = f"mailto:{SUPPORT_EMAIL}?subject=Support%20Request"
 ADMISSION_EMAIL_LINK = f"mailto:{ADMISSION_EMAIL}?subject=Admission%20Inquiry"
+WHATSAPP_BASE = f"https://wa.me/{WHATSAPP_NUMBER}"
 WHATSAPP_LINK = (
-    f"https://wa.me/{WHATSAPP_NUMBER}"
+    f"{WHATSAPP_BASE}"
     "?text=Hello%20European%20IT%2C%20I%20need%20help%20with%20a%20course%20inquiry."
 )
 
@@ -82,6 +83,7 @@ def build_instruction(context: ReadonlyContext) -> str:
         "AGENT_NAME": AGENT_NAME,
         "AGENT_NAME_BN": AGENT_NAME_BN,
         "COMPANY": COMPANY,
+        "WHATSAPP_BASE": WHATSAPP_BASE,
         "WHATSAPP_LINK": WHATSAPP_LINK,
         "EMAIL_LINK": EMAIL_LINK,
         "ADMISSION_EMAIL_LINK": ADMISSION_EMAIL_LINK,
