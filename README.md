@@ -54,12 +54,12 @@ Do not expose `adk web` or `adk api_server` publicly: use `api.py`.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `GOOGLE_API_KEY` | none | Gemini API key (required) |
-| `BOT_NAME` | `Era` | Assistant display name in English |
-| `BOT_NAME_BN` | `ইরা` | Assistant display name in Bangla |
-| `BOT_MODEL` | `gemini-3.8-flash` | Model name (legacy `ZARA_MODEL` / `ERA_MODEL` also supported) |
-| `BOT_MAX_HISTORY_TURNS` | `8` | Only the last N user messages are sent to the model |
-| `BOT_THINKING_LEVEL` | off | e.g. `LOW`: limits model reasoning to cut cost. Compare answers before enabling |
+| `GOOGLE_API_KEY` | none (required) | Gemini API key |
+| `AGENT_NAME` | none (required) | Assistant display name in English (e.g. `Era`) |
+| `AGENT_NAME_BN` | none (required) | Assistant display name in Bangla (e.g. `ইরা`) |
+| `AGENT_MODEL` | none (required) | Gemini model name (e.g. `gemini-3.8-flash`) |
+| `AGENT_MAX_HISTORY_TURNS` | `8` | Only the last N user messages are sent to the model |
+| `AGENT_THINKING_LEVEL` | off | e.g. `LOW`: limits model reasoning to cut cost. Compare answers before enabling |
 | `ALLOWED_ORIGINS` | the institute's website | Browser origins allowed by CORS (comma separated) |
 | `SESSION_DB_URL` | memory | Persistent chat history, e.g. `sqlite+aiosqlite:///./sessions.db` |
 | `RATE_SESSION_PER_MINUTE` / `_PER_DAY` | `10` / `100` | Limits per chat |
@@ -78,7 +78,7 @@ If the database cannot start, the server logs an error and falls back to memory.
 |---|---|
 | Behaviour, tone, rules | `euro_agent/system_prompt.md` |
 | Courses, fees, admission details | `knowledge/*.md` |
-| Agent name, contact details | `euro_agent/agent.py` (or `BOT_NAME` / `BOT_NAME_BN` env vars) |
+| Agent name, contact details | `euro_agent/agent.py` (or `AGENT_NAME` / `AGENT_NAME_BN` env vars) |
 | Website pages the agent may read | `SITE_PAGES` in `euro_agent/website.py` |
 
 `system_prompt.md` and `knowledge/` are re-read on every message. Python files and `.env` need a restart.
@@ -93,8 +93,8 @@ All platforms below build the included `Dockerfile` from the GitHub repository.
 1. Push the project to GitHub (never commit `euro_agent/.env`; `.gitignore` already excludes it).
 2. Render Dashboard > New + > Web Service > connect GitHub > select the repository.
 3. Runtime **Docker**, instance type **Free**, region closest to your users, branch `main`.
-4. Environment variables: `GOOGLE_API_KEY`, `GOOGLE_GENAI_USE_VERTEXAI=FALSE`, `BOT_MODEL`,
-   `ALLOWED_ORIGINS`, `PORT=10000` (optional: `BOT_NAME`, `BOT_NAME_BN`). Optional Health Check Path: `/health`.
+4. Environment variables: `GOOGLE_API_KEY`, `GOOGLE_GENAI_USE_VERTEXAI=FALSE`, `AGENT_NAME`,
+   `AGENT_NAME_BN`, `AGENT_MODEL`, `ALLOWED_ORIGINS`, `PORT=10000`. Optional Health Check Path: `/health`.
 5. Deploy, then open `https://<service>.onrender.com/health` and `/docs`.
 6. Until the proxy setup is verified, set `RATE_IP_PER_MINUTE=0`, `RATE_IP_PER_DAY=0` and `LOG_CLIENT_IP=1`, read the
    logs, set `TRUSTED_PROXY_COUNT`, then restore the IP limits and remove `LOG_CLIENT_IP`.
@@ -152,16 +152,16 @@ Covers the rate limiter, history trimming and the website tool (no API key or ne
 ## Cost controls included
 
 - Shorter system prompt; website pages are referenced by name instead of full URLs.
-- Chat history limited to the most recent turns (`BOT_MAX_HISTORY_TURNS`).
+- Chat history limited to the most recent turns (`AGENT_MAX_HISTORY_TURNS`).
 - Website pages cached for one hour; model calls retried only for temporary errors.
 - Rate limits and a global daily cap.
-- Optional: `BOT_THINKING_LEVEL`, a cheaper model via `BOT_MODEL`.
+- Optional: `AGENT_THINKING_LEVEL`, a cheaper model via `AGENT_MODEL`.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `NOT_FOUND` for the model | Set a currently available model in `BOT_MODEL` |
+| `NOT_FOUND` for the model | Set a currently available model in `AGENT_MODEL` |
 | `503 UNAVAILABLE` | Temporary overload; the API retries automatically. Use a paid key for production |
 | Browser shows a CORS error | Add the site's origin to `ALLOWED_ORIGINS` |
 | `/health` shows `"sessions": "memory"` | `SESSION_DB_URL` missing or the database could not start (see server log) |

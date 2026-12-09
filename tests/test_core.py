@@ -158,11 +158,15 @@ class WebsiteTests(unittest.TestCase):
 
 
 class PromptBrandingTests(unittest.TestCase):
-    def test_system_prompt_is_name_agnostic_and_agent_defaults_to_era(self):
+    def test_system_prompt_is_name_agnostic_and_agent_requires_env(self):
         prompt = (ROOT / "euro_agent" / "system_prompt.md").read_text(encoding="utf-8")
         agent_src = (ROOT / "euro_agent" / "agent.py").read_text(encoding="utf-8")
-        self.assertIn('os.getenv("BOT_NAME", "Era")', agent_src)
-        self.assertIn('os.getenv("BOT_NAME_BN", "ইরা")', agent_src)
+        self.assertIn('_require_env("AGENT_NAME")', agent_src)
+        self.assertIn('_require_env("AGENT_NAME_BN")', agent_src)
+        self.assertIn('_require_env("AGENT_MODEL")', agent_src)
+        self.assertNotIn("ZARA_", agent_src)
+        self.assertNotIn("ERA_", agent_src)
+        self.assertNotIn("BOT_", agent_src)
         self.assertIn("{{AGENT_NAME}}", prompt)
         self.assertIn("{{AGENT_NAME_BN}}", prompt)
         self.assertNotIn("Zara", prompt)

@@ -20,29 +20,28 @@ from .website import get_website_page, site_pages_index
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 # ---------------------------------------------------------------------------
-# Configuration (change the bot's display name here or via BOT_NAME / BOT_NAME_BN)
+# Configuration (strictly loaded from euro_agent/.env or hosting env vars)
 # ---------------------------------------------------------------------------
-AGENT_NAME = os.getenv("BOT_NAME", "Era").strip() or "Era"
-AGENT_NAME_BN = os.getenv("BOT_NAME_BN", "ইরা").strip() or "ইরা"
+def _require_env(name: str) -> str:
+    value = (os.getenv(name) or "").strip()
+    if not value:
+        raise RuntimeError(
+            f"Missing required environment variable: {name}. "
+            "Set it in euro_agent/.env or your hosting environment."
+        )
+    return value
+
+
+AGENT_NAME = _require_env("AGENT_NAME")
+AGENT_NAME_BN = _require_env("AGENT_NAME_BN")
 COMPANY = "European IT Institute"
 
-# The model can be changed without touching code by setting BOT_MODEL in euro_agent/.env
-# (legacy ERA_MODEL / ZARA_MODEL env vars are still accepted as fallbacks).
-MODEL = (
-    os.getenv("BOT_MODEL")
-    or os.getenv("ERA_MODEL")
-    or os.getenv("ZARA_MODEL")
-    or "gemini-3.8-flash"
-).strip()
+# Model name (required; set AGENT_MODEL in euro_agent/.env or hosting env vars).
+MODEL = _require_env("AGENT_MODEL")
 
-# Cost control: only the most recent N user messages (plus replies) are sent to
-# the model. Normal chats (a handful of messages) are not affected.
-MAX_HISTORY_TURNS = int(
-    os.getenv("BOT_MAX_HISTORY_TURNS")
-    or os.getenv("ERA_MAX_HISTORY_TURNS")
-    or os.getenv("ZARA_MAX_HISTORY_TURNS")
-    or "8"
-)
+# Cost control (optional): only the most recent N user messages (plus replies)
+# are sent to the model. Normal chats (a handful of messages) are not affected.
+MAX_HISTORY_TURNS = int(os.getenv("AGENT_MAX_HISTORY_TURNS") or "8")
 
 # Support contact details shown to users when the agent cannot answer.
 SUPPORT_EMAIL = "help@europeanit-inst.com"
@@ -101,15 +100,10 @@ def build_planner():
     """Optional cost saver: limit the model's internal reasoning ("thinking").
 
     Disabled by default so answers stay exactly as they are. To enable, set
-    BOT_THINKING_LEVEL=LOW in euro_agent/.env, then compare answers before using it
+    AGENT_THINKING_LEVEL=LOW in euro_agent/.env, then compare answers before using it
     in production. Invalid values are ignored.
     """
-    level = (
-        os.getenv("BOT_THINKING_LEVEL")
-        or os.getenv("ERA_THINKING_LEVEL")
-        or os.getenv("ZARA_THINKING_LEVEL")
-        or ""
-    ).strip().upper()
+    level = (os.getenv("AGENT_THINKING_LEVEL") or "").strip().upper()
     if not level:
         return None
     try:
@@ -118,7 +112,7 @@ def build_planner():
         config = types.ThinkingConfig(thinking_level=getattr(types.ThinkingLevel, level))
         return BuiltInPlanner(thinking_config=config)
     except Exception as exc:
-        print(f"[euro_agent] BOT_THINKING_LEVEL={level!r} ignored: {exc!r}")
+        print(f"[euro_agent] AGENT_THINKING_LEVEL={level!r} ignored: {exc!r}")
         return None
 
 
