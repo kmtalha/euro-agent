@@ -1,4 +1,4 @@
-"""Website lookup tool for Zara.
+"""Website lookup tool for euro_agent.
 
 Lets the agent read pages from the institute's official website when the local
 knowledge base does not contain the answer. The agent refers to pages by NAME
@@ -137,7 +137,7 @@ def _fetch(url: str) -> dict:
         response = requests.get(
             url,
             timeout=12,
-            headers={"User-Agent": "ZaraBot/1.0 (+https://europeanit-inst.com)"},
+            headers={"User-Agent": "EuroAgent/1.0 (+https://europeanit-inst.com)"},
         )
         response.raise_for_status()
         # Reject redirects that leave the allowed domain.

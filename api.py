@@ -1,4 +1,4 @@
-"""Production-ready REST API for Zara (FastAPI).
+"""Production-ready REST API for European IT Institute's AI consultant (FastAPI).
 
 Wraps the ADK agent behind a single endpoint, POST /api/chat, used by the website
 and the mobile app. Adds protection for a public deployment:
@@ -28,11 +28,11 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from zara import agent as zara_agent  # Importing this also loads zara/.env.
+from euro_agent import agent as euro_agent  # Importing this also loads euro_agent/.env.
 from api_limits import SlidingWindow, acquire
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("zara.api")
+log = logging.getLogger("euro_agent.api")
 
 
 # ---------------------------------------------------------------------------
@@ -50,7 +50,7 @@ def _list_env(name: str, default: str) -> list:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-APP_NAME = "zara"
+APP_NAME = "euro_agent"
 USER_ID = "anonymous"  # Chats are identified by session_id; there are no user accounts.
 MAX_MESSAGE_CHARS = _int_env("MAX_MESSAGE_CHARS", 1000)
 REQUEST_DEADLINE_SECONDS = _int_env("REQUEST_DEADLINE_SECONDS", 60)
@@ -79,8 +79,8 @@ SESSION_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 # User-facing messages (bilingual, because the user's language is unknown here)
 # ---------------------------------------------------------------------------
 CONTACT_LINKS = (
-    f"\n- 💬 [WhatsApp-এ মেসেজ করুন / Chat on WhatsApp]({zara_agent.WHATSAPP_LINK})"
-    f"\n- 📧 [ইমেইল করুন / Send an Email]({zara_agent.EMAIL_LINK})"
+    f"\n- 💬 [WhatsApp-এ মেসেজ করুন / Chat on WhatsApp]({euro_agent.WHATSAPP_LINK})"
+    f"\n- 📧 [ইমেইল করুন / Send an Email]({euro_agent.EMAIL_LINK})"
 )
 MESSAGES = {
     "invalid_message": "অনুগ্রহ করে একটি মেসেজ লিখুন।\nPlease type a message.",
@@ -140,7 +140,7 @@ def build_session_service():
 
 
 session_service, SESSION_BACKEND = build_session_service()
-runner = Runner(agent=zara_agent.root_agent, app_name=APP_NAME, session_service=session_service)
+runner = Runner(agent=euro_agent.root_agent, app_name=APP_NAME, session_service=session_service)
 
 # ---------------------------------------------------------------------------
 # Rate limiting state
@@ -235,8 +235,8 @@ async def ask_agent(session_id: str, text: str) -> str:
 # HTTP API
 # ---------------------------------------------------------------------------
 app = FastAPI(
-    title="Zara Chat API",
-    description="Chat API for Zara, the AI consultant of European IT Institute.",
+    title=f"{euro_agent.AGENT_NAME} Chat API",
+    description=f"Chat API for {euro_agent.AGENT_NAME} ({euro_agent.AGENT_NAME_BN}), the AI consultant of {euro_agent.COMPANY}.",
     version="1.0.0",
     docs_url="/docs" if ENABLE_DOCS else None,
     redoc_url=None,
@@ -259,7 +259,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "model": zara_agent.MODEL, "sessions": SESSION_BACKEND}
+    return {"status": "ok", "model": euro_agent.MODEL, "sessions": SESSION_BACKEND}
 
 
 @app.post("/api/chat")
@@ -301,7 +301,7 @@ async def chat(req: ChatRequest, request: Request):
 
 if __name__ == "__main__":
     log.info(
-        "Zara API starting | model=%s | sessions=%s | origins=%s",
-        zara_agent.MODEL, SESSION_BACKEND, ALLOWED_ORIGINS,
+        "%s API starting | model=%s | sessions=%s | origins=%s",
+        euro_agent.AGENT_NAME, euro_agent.MODEL, SESSION_BACKEND, ALLOWED_ORIGINS,
     )
     uvicorn.run(app, host=os.getenv("HOST", "127.0.0.1"), port=_int_env("PORT", 8080))

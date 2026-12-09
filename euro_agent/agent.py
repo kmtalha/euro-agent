@@ -1,8 +1,8 @@
-"""Zara: AI consultant and support agent for European IT Institute.
+"""AI consultant and support agent for European IT Institute (package: euro_agent).
 
 Built with Google ADK. The agent answers from the local knowledge base
 (knowledge/*.md), falls back to the official website, and finally to the
-support team's contact links. Behaviour is defined in zara/system_prompt.md.
+support team's contact links. Behaviour is defined in euro_agent/system_prompt.md.
 """
 
 import os
@@ -16,21 +16,33 @@ from google.genai import types
 from .history import make_history_limiter
 from .website import get_website_page, site_pages_index
 
-# Load environment variables (API key, model name, options) from zara/.env.
+# Load environment variables (API key, model name, options) from euro_agent/.env.
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 # ---------------------------------------------------------------------------
-# Configuration
+# Configuration (change the bot's display name here or via BOT_NAME / BOT_NAME_BN)
 # ---------------------------------------------------------------------------
-AGENT_NAME = "Zara"
+AGENT_NAME = os.getenv("BOT_NAME", "Era").strip() or "Era"
+AGENT_NAME_BN = os.getenv("BOT_NAME_BN", "ইরা").strip() or "ইরা"
 COMPANY = "European IT Institute"
 
-# The model can be changed without touching code by setting ZARA_MODEL in zara/.env.
-MODEL = os.getenv("ZARA_MODEL", "gemini-3.8-flash")
+# The model can be changed without touching code by setting BOT_MODEL in euro_agent/.env
+# (legacy ERA_MODEL / ZARA_MODEL env vars are still accepted as fallbacks).
+MODEL = (
+    os.getenv("BOT_MODEL")
+    or os.getenv("ERA_MODEL")
+    or os.getenv("ZARA_MODEL")
+    or "gemini-3.8-flash"
+).strip()
 
 # Cost control: only the most recent N user messages (plus replies) are sent to
 # the model. Normal chats (a handful of messages) are not affected.
-MAX_HISTORY_TURNS = int(os.getenv("ZARA_MAX_HISTORY_TURNS", "8"))
+MAX_HISTORY_TURNS = int(
+    os.getenv("BOT_MAX_HISTORY_TURNS")
+    or os.getenv("ERA_MAX_HISTORY_TURNS")
+    or os.getenv("ZARA_MAX_HISTORY_TURNS")
+    or "8"
+)
 
 # Support contact details shown to users when the agent cannot answer.
 SUPPORT_EMAIL = "help@europeanit-inst.com"
@@ -69,6 +81,7 @@ def build_instruction(context: ReadonlyContext) -> str:
     template = PROMPT_FILE.read_text(encoding="utf-8")
     values = {
         "AGENT_NAME": AGENT_NAME,
+        "AGENT_NAME_BN": AGENT_NAME_BN,
         "COMPANY": COMPANY,
         "WHATSAPP_LINK": WHATSAPP_LINK,
         "EMAIL_LINK": EMAIL_LINK,
@@ -88,10 +101,15 @@ def build_planner():
     """Optional cost saver: limit the model's internal reasoning ("thinking").
 
     Disabled by default so answers stay exactly as they are. To enable, set
-    ZARA_THINKING_LEVEL=LOW in zara/.env, then compare answers before using it
+    BOT_THINKING_LEVEL=LOW in euro_agent/.env, then compare answers before using it
     in production. Invalid values are ignored.
     """
-    level = os.getenv("ZARA_THINKING_LEVEL", "").strip().upper()
+    level = (
+        os.getenv("BOT_THINKING_LEVEL")
+        or os.getenv("ERA_THINKING_LEVEL")
+        or os.getenv("ZARA_THINKING_LEVEL")
+        or ""
+    ).strip().upper()
     if not level:
         return None
     try:
@@ -100,14 +118,14 @@ def build_planner():
         config = types.ThinkingConfig(thinking_level=getattr(types.ThinkingLevel, level))
         return BuiltInPlanner(thinking_config=config)
     except Exception as exc:
-        print(f"[zara] ZARA_THINKING_LEVEL={level!r} ignored: {exc!r}")
+        print(f"[euro_agent] BOT_THINKING_LEVEL={level!r} ignored: {exc!r}")
         return None
 
 
 _agent_options = dict(
-    name="zara",
+    name="euro_agent",
     model=MODEL,
-    description=f"{AGENT_NAME}, AI consultant and support agent of {COMPANY}.",
+    description=f"{AGENT_NAME} ({AGENT_NAME_BN}), AI consultant and support agent of {COMPANY}.",
     instruction=build_instruction,
     tools=[get_website_page],
     before_model_callback=make_history_limiter(MAX_HISTORY_TURNS),

@@ -1,11 +1,11 @@
-# Zara Chat API: Integration Guide (Web and Flutter)
+# Euro Agent Chat API: Integration Guide (Web and Flutter)
 
-This guide is for the developers who connect the **website** and the **Flutter app** to Zara,
-the AI consultant of European IT Institute. Both clients use the same single endpoint.
+This guide is for the developers who connect the **website** and the **Flutter app** to the AI consultant
+of European IT Institute (currently named **Era / ইরা**). Both clients use the same single endpoint.
 
 ```
 Website (JavaScript) ─┐
-                      ├── HTTPS ──>  POST /api/chat  ──>  Zara (server)  ──>  Gemini
+                      ├── HTTPS ──>  POST /api/chat  ──>  Euro Agent (server)  ──>  Gemini
 Flutter app ──────────┘
 ```
 
@@ -34,7 +34,7 @@ Success (`200`):
 { "reply": "Python Development with Django-র ফি ..." }
 ```
 
-`reply` is **Markdown text** (see section 4). Zara answers in the language the user wrote in (Bangla, Banglish or English).
+`reply` is **Markdown text** (see section 4). Era answers in the language the user wrote in (Bangla, Banglish or English).
 
 ### Errors
 
@@ -63,7 +63,7 @@ Returns `{"status":"ok","model":"...","sessions":"database|memory"}`. Use it for
   (see the cold-start note below for sleeping hosts).
 - There is **no streaming** and **no endpoint to load history**. If the app should show past messages after a restart,
   store the displayed messages locally and reuse the same `session_id`.
-- Zara cannot submit forms or save phone numbers. When a user wants to enroll, her replies contain WhatsApp and
+- Era cannot submit forms or save phone numbers. When a user wants to enroll, her replies contain WhatsApp and
   e-mail links; make sure those links open correctly (section 4).
 
 
@@ -104,7 +104,7 @@ The browser origin of your site must be listed in the server's `ALLOWED_ORIGINS`
 
 ```js
 const API = "https://<server>";               // no trailing slash
-const KEY = "zara_session_id";
+const KEY = "euro_agent_session_id";
 
 function sessionId() {
   let id = sessionStorage.getItem(KEY);
@@ -113,7 +113,7 @@ function sessionId() {
 }
 function newChat() { sessionStorage.removeItem(KEY); }
 
-async function askZara(message) {
+async function askAssistant(message) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 70_000);
   try {
@@ -161,21 +161,21 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
-class ZaraReply {
+class ChatReply {
   final String text;
   final bool ok;
   final int? retryAfter;
-  ZaraReply(this.text, {required this.ok, this.retryAfter});
+  ChatReply(this.text, {required this.ok, this.retryAfter});
 }
 
-class ZaraClient {
-  ZaraClient(this.baseUrl);
+class EuroAgentClient {
+  EuroAgentClient(this.baseUrl);
   final String baseUrl;                       // e.g. https://api.example.com
   String _sessionId = const Uuid().v4();
 
   void newChat() => _sessionId = const Uuid().v4();
 
-  Future<ZaraReply> send(String message) async {
+  Future<ChatReply> send(String message) async {
     try {
       final res = await http
           .post(
@@ -186,15 +186,15 @@ class ZaraClient {
           .timeout(const Duration(seconds: 70));
       // Decode bytes as UTF-8 so Bangla text is not garbled.
       final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
-      return ZaraReply(
+      return ChatReply(
         (body['reply'] ?? '') as String,
         ok: res.statusCode == 200,
         retryAfter: body['retry_after'] as int?,
       );
     } on TimeoutException {
-      return ZaraReply('Request timed out. Please try again.', ok: false);
+      return ChatReply('Request timed out. Please try again.', ok: false);
     } catch (_) {
-      return ZaraReply('Network problem. Please try again.', ok: false);
+      return ChatReply('Network problem. Please try again.', ok: false);
     }
   }
 }
@@ -240,7 +240,7 @@ Links must be tappable and open outside the chat (WhatsApp app / browser, mail a
 - Limit the input to 1,000 characters.
 - Always display `reply` for non-200 responses.
 - Provide "New chat" (new `session_id`).
-- Mention that Zara is an AI assistant and that important details (fees, offers) should be confirmed with the admission team.
+- Mention that Era (ইরা) is an AI assistant and that important details (fees, offers) should be confirmed with the admission team.
 - Support Bangla and English text input and display (UTF-8, fonts that include Bengali glyphs).
 
 ## 6. Security and privacy
@@ -248,7 +248,7 @@ Links must be tappable and open outside the chat (WhatsApp app / browser, mail a
 - **Never** put the Gemini API key in the website or the app. Only the server holds it.
 - Use HTTPS only. Generate `session_id` with a cryptographically random UUID; never reuse one across users.
 - The session id is the only thing that identifies a chat, so treat it like a password (do not put it in URLs or logs).
-- Messages are processed by Google's Gemini API. Do not ask users for passwords, OTPs, card numbers or similar data (Zara is instructed to refuse them).
+- Messages are processed by Google's Gemini API. Do not ask users for passwords, OTPs, card numbers or similar data (Era is instructed to refuse them).
 - Do not log message contents on the client or in analytics without a privacy review.
 - Rate limits protect against abuse, they are not authentication. Stronger options for later: Firebase App Check / Play Integrity (app) and a bot challenge such as reCAPTCHA or Turnstile (web).
 

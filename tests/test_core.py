@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load(name: str, relative_path: str):
-    """Import a module from a file path (avoids importing the whole zara package)."""
+    """Import a module from a file path (avoids importing the whole euro_agent package)."""
     spec = importlib.util.spec_from_file_location(name, ROOT / relative_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -22,8 +22,8 @@ def load(name: str, relative_path: str):
 
 
 limits = load("api_limits", "api_limits.py")
-history = load("zara_history", "zara/history.py")
-website = load("zara_website", "zara/website.py")
+history = load("euro_agent_history", "euro_agent/history.py")
+website = load("euro_agent_website", "euro_agent/website.py")
 
 
 class RateLimiterTests(unittest.TestCase):
@@ -155,6 +155,19 @@ class WebsiteTests(unittest.TestCase):
         with mock.patch.object(website.requests, "get", side_effect=TimeoutError()):
             result = asyncio.run(website.get_website_page("About us"))
         self.assertEqual(result["status"], "error")
+
+
+class PromptBrandingTests(unittest.TestCase):
+    def test_system_prompt_is_name_agnostic_and_agent_defaults_to_era(self):
+        prompt = (ROOT / "euro_agent" / "system_prompt.md").read_text(encoding="utf-8")
+        agent_src = (ROOT / "euro_agent" / "agent.py").read_text(encoding="utf-8")
+        self.assertIn('os.getenv("BOT_NAME", "Era")', agent_src)
+        self.assertIn('os.getenv("BOT_NAME_BN", "ইরা")', agent_src)
+        self.assertIn("{{AGENT_NAME}}", prompt)
+        self.assertIn("{{AGENT_NAME_BN}}", prompt)
+        self.assertNotIn("Zara", prompt)
+        self.assertNotIn("Era", prompt)
+        self.assertNotIn("ইরা", prompt)
 
 
 if __name__ == "__main__":
